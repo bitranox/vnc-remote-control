@@ -144,7 +144,7 @@ and are not used by VNC control.
 ## Dependencies
 
 Runtime: rich-click, click, lib_cli_exit_tools, lib_log_rich, python-dotenv,
-lib_layered_config, btx_lib_mail, pydantic, orjson, pillow, cryptography. The OCR
+lib_layered_config, btx_lib_mail, pydantic, pydantic-core, pillow, cryptography. The OCR
 subcommands (`ocr`, `click-text`) also shell out to the external `tesseract` binary, a
 required system dependency, and error with a clear message when it is missing.
 
