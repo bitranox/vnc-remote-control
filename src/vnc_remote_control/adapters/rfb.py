@@ -6,7 +6,7 @@ the None security type, and exposes the four operations this tool needs:
   * ``screenshot`` writes the current framebuffer to a PNG file.
   * ``click`` sends a left-button press and release at a pixel position.
   * ``tap`` sends a key press and release for one keysym.
-  * ``type_text`` types a string by sending one literal keysym per character.
+  * ``type_text`` types a string by sending one X11 keysym per character.
     The server owns the layout: a layout-aware server (such as openvmm) maps each
     keysym to the guest's configured keyboard layout, so this client does no
     translation.
@@ -242,10 +242,10 @@ class RfbClient:
         self.tap(keymap.NAMED_KEYS[key])
 
     def type_text(self, text: str, *, us_shift: bool = False) -> None:
-        """Type ``text`` by sending one literal keysym per character.
+        """Type ``text`` by sending one X11 keysym per character.
 
-        Each character's keysym is its code point; the layout-aware server maps
-        it to the guest's keyboard layout. A newline is sent as Return.
+        A layout-aware server maps it to the guest's keyboard layout. A newline
+        is sent as Return and a tab as Tab.
 
         Args:
             text: The characters to type.

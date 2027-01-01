@@ -7,8 +7,8 @@ by the global ``--host`` and ``--port`` options (read off the shared
 a system dependency.
 
 Keyboard model: the server owns the layout. A layout-aware server (such as
-openvmm) maps each literal keysym to the guest's configured keyboard layout, so
-``type`` sends literal keysyms. QEMU's own VNC server presses no Shift for a
+openvmm) maps each keysym to the guest's configured keyboard layout, so ``type``
+sends the X11 keysym of each character. QEMU's own VNC server presses no Shift for a
 keysym, so ``type --us-shift`` holds Shift_L around the characters a US keyboard
 types with Shift; it is opt-in because a layout-aware server needs no help.
 
@@ -135,7 +135,7 @@ def _ocr_words(host: str, port: int, password: str | None, min_confidence: float
 )
 @click.pass_context
 def cli_type(ctx: click.Context, text: str, *, enter: bool, us_shift: bool) -> None:
-    """Type a literal string into the guest."""
+    """Type a text into the guest."""
     # Built before the log line so a configuration that did not load refuses without logging
     # an action that never happens.
     rfb = _client(ctx)

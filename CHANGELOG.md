@@ -25,6 +25,9 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   configuration names no SMTP host. They exited 78 "No SMTP hosts configured" before.
 - `filter_words`, `run_tesseract_tsv` and `tesseract_available` can be imported from
   `vnc_remote_control`, like the other OCR functions.
+- `type` sends the X11 keysym of every character. Characters beyond Latin-1, such as Cyrillic, Greek or
+  Polish letters, were sent as bare code points, so an X VNC server dropped them or typed another character.
+- A tab in the text of `type` presses the Tab key. It was sent as a number no key has.
 - `config-deploy --help` names `config.d/60-vnc.toml` among the files it writes.
 
 ### Documentation
@@ -37,8 +40,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   was written.
 - `DEVELOPMENT.md` and `SECURITY.md` describe CI and the release as they run now.
 - The Claude Code skill installs the program with the same cooldown. It says that an OCR pattern is
-  searched inside one word at a time, that an ordinary X VNC server drops Cyrillic letters without an
-  error, where `--delay-scale` and `--set` go, and what to do when the console freezes.
+  searched inside one word at a time, where `--delay-scale` and `--set` go, and what to do when the
+  console freezes.
 
 ## [1.2.8] - 2026-12-13
 

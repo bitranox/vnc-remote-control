@@ -134,7 +134,8 @@ A position outside the screen is refused with exit code 22.
 vnc-remote-control --port PORT type [--enter] [--us-shift] TEXT
 ```
 
-Types the text into whatever has the keyboard focus. A line break in the text is sent as Enter.
+Types the text into whatever has the keyboard focus. A line break in the text is sent as Enter,
+a tab as the Tab key.
 
 | Option       | What it does                                                                                                          |
 |--------------|-----------------------------------------------------------------------------------------------------------------------|
@@ -211,9 +212,9 @@ guest. Your own keyboard layout plays no part, but the server's does.
   This is tested with QEMU's default keymap, en-us. The guest must use the US layout as well. Do not use
   `--us-shift` with a server that knows the layout, it would change the characters.
 
-A server can drop a character it cannot map, and the program is not told. On a test server, letters with
-umlauts and the euro sign arrived, a Cyrillic letter did not. Take a screenshot after typing anything
-unusual.
+An X server takes any character: accented, Cyrillic, Greek, Hebrew and Chinese letters all arrived on a
+TigerVNC test server. A server with a fixed key table drops a character that is not in it, and the program
+is not told. Take a screenshot after typing anything unusual.
 
 ## Consoles of virtual machines
 

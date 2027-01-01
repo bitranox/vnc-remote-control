@@ -221,7 +221,7 @@ POSIX-conventional exit codes defined in `adapters/cli/exit_codes.py`:
 
 | Subcommand                                   | Description                                                               |
 |----------------------------------------------|---------------------------------------------------------------------------|
-| `type TEXT [--enter]`                        | Type a string into the guest (literal keysyms)                            |
+| `type TEXT [--enter]`                        | Type a text into the guest (one X11 keysym per character)                 |
 | `key NAME`                                   | Press a single named key; `key --help` lists every accepted name          |
 | `click X Y`                                  | Left-click at a pixel position                                            |
 | `screenshot OUTFILE [--mark X,Y] [--grid N]` | Save the native-resolution framebuffer to a PNG; prints `resolution: WxH` |
@@ -230,8 +230,12 @@ POSIX-conventional exit codes defined in `adapters/cli/exit_codes.py`:
 
 #### Keyboard model
 
-`type` sends literal keysyms (each character's keysym is its code point). A
-layout-aware RFB server (openvmm is the example, via `--vnc-keyboard-layout`; on
+`type` sends the X11 keysym of each character: the code point for Latin-1, the
+older keysym where X11 has one (Cyrillic, Greek, Latin-2 to Latin-4, common
+signs), else `0x01000000` plus the code point. A server with fixed key tables
+may know only the older form, an X server takes both.
+
+A layout-aware RFB server (openvmm is the example, via `--vnc-keyboard-layout`; on
 Proxmox the ovm shim sets it from the VM `keyboard:` key) maps each keysym to the
 guest's configured keyboard layout, so the client does no layout compensation and
 the caller never needs to know the guest layout.

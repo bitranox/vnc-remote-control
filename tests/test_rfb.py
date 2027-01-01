@@ -68,6 +68,14 @@ def _sent(client: RfbClient) -> list[bytes]:
 
 
 @pytest.mark.os_agnostic
+def test_type_sends_the_x11_keysym_of_a_character_beyond_latin_1(client: RfbClient) -> None:
+    """A Cyrillic zhe and a tab go out as the keysyms a VNC server knows, not as code points."""
+    client.type_text("\u0436\t")
+
+    assert [keysym for _down, keysym in _key_events(_sent(client))] == [0x06D6, 0x06D6, 0xFF09, 0xFF09]
+
+
+@pytest.mark.os_agnostic
 def test_type_emits_literal_keysym_per_char(client: RfbClient) -> None:
     """Typing 'a:|' emits a plain down/up tap per char, no AltGr or Shift."""
     client.type_text("a:|")

@@ -126,8 +126,8 @@ Both change a [Pillow](https://python-pillow.org/) image in RGB mode in place an
 
 ## Keys and configuration
 
-- `char_keysym(ch: str) -> int` returns the number that is sent for a character, which is its Unicode code
-  point.
+- `char_keysym(ch: str) -> int` returns the number that is sent for a character, its X11 keysym. For Latin-1
+  that is the Unicode code point.
 - `get_config(*, profile: str | None = None, start_dir: str | None = None, dotenv_path: str | None = None)
   -> Config` reads the [configuration](../CONFIG.md) the way the command line does.
 - `print_info() -> None` prints what `vnc-remote-control info` prints.
