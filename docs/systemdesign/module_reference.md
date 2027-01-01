@@ -235,10 +235,9 @@ older keysym where X11 has one (Cyrillic, Greek, Latin-2 to Latin-4, common
 signs), else `0x01000000` plus the code point. A server with fixed key tables
 may know only the older form, an X server takes both.
 
-A layout-aware RFB server (openvmm is the example, via `--vnc-keyboard-layout`; on
-Proxmox the ovm shim sets it from the VM `keyboard:` key) maps each keysym to the
-guest's configured keyboard layout, so the client does no layout compensation and
-the caller never needs to know the guest layout.
+A layout-aware RFB server maps each keysym to the guest's configured keyboard
+layout, so the client does no layout compensation and the caller never needs to
+know the guest layout.
 
 #### Coordinate model
 

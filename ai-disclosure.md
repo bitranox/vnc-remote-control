@@ -20,8 +20,8 @@ maintainer's. The history is in this repository's git log.
   logging, with the VNC logic carried as its own domain and commands.
 - **Made the design decisions.** Two calls shape the whole tool. First, the
   keyboard model: the server owns the layout, so the client sends literal keysyms
-  and never reverse-maps characters or juggles AltGr. A layout-aware server such as
-  openvmm maps each keysym to the guest layout. Second, the coordinate model: never
+  and never reverse-maps characters or juggles AltGr. A layout-aware server
+  maps each keysym to the guest layout. Second, the coordinate model: never
   scale anything, so a pixel read off a native-resolution screenshot is the exact
   pixel to click. That second decision came directly out of real "wrong pixel"
   failures caused by reading coordinates off a downscaled image.

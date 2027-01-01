@@ -25,8 +25,10 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   configuration names no SMTP host. They exited 78 "No SMTP hosts configured" before.
 - `filter_words`, `run_tesseract_tsv` and `tesseract_available` can be imported from
   `vnc_remote_control`, like the other OCR functions.
-- `type` sends the X11 keysym of every character. Characters beyond Latin-1, such as Cyrillic, Greek or
-  Polish letters, were sent as bare code points, so an X VNC server dropped them or typed another character.
+- `type` sends the X11 keysym of every printable character. Characters beyond Latin-1, such as Cyrillic,
+  Greek or Polish letters, were sent as bare code points, so an X VNC server dropped them or typed another
+  character. A server whose own key table lists a rare character by its bare code point, such as the capital
+  sharp s or the bullet, ignores that character now.
 - A tab in the text of `type` presses the Tab key. It was sent as a number no key has.
 - `config-deploy --help` names `config.d/60-vnc.toml` among the files it writes.
 
@@ -34,6 +36,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 - The README says first why the program exists and what it is for, and is short. The commands, options and
   exit codes are in `docs/usage.md`, the Python API in `docs/library.md`.
+- openvmm is no longer called a server that knows the guest's layout: it presses the keys of a US keyboard
+  unless it has a keyboard layout setting.
 - `INSTALL.md` describes one way to install: uv, with uv's own Python 3.15 and a seven-day cooldown for
   new releases.
 - `ai-disclosure.md` names what CI checks, what no automated test covers, and the decisions made since it

@@ -7,7 +7,7 @@ the None security type, and exposes the four operations this tool needs:
   * ``click`` sends a left-button press and release at a pixel position.
   * ``tap`` sends a key press and release for one keysym.
   * ``type_text`` types a string by sending one X11 keysym per character.
-    The server owns the layout: a layout-aware server (such as openvmm) maps each
+    The server owns the layout: a layout-aware server maps each
     keysym to the guest's configured keyboard layout, so this client does no
     translation.
   * ``press`` sends a single named key (enter, tab, esc, and so on).
@@ -252,7 +252,7 @@ class RfbClient:
             us_shift: Hold Shift_L around every character that needs Shift on a
                 US keyboard. Needed for a server that maps a keysym to its US
                 scancode without pressing Shift (QEMU's own VNC, the Proxmox
-                console); leave it off for a layout-aware server such as openvmm.
+                console); leave it off for a layout-aware server.
         """
         for ch in text:
             if ch == "\n":

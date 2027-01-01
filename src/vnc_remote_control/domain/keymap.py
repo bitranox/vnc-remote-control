@@ -2,10 +2,8 @@
 
 This client behaves like a standard VNC client and sends the X11 keysym of each
 character, never a key position. The RFB server maps each KeyEvent keysym to the
-guest's configured keyboard layout server-side. A layout-aware server such as
-openvmm does this for the characters of its layout (its --vnc-keyboard-layout
-flag selects it; on Proxmox the ovm shim derives it from the VM's ``keyboard:``
-key). There is no client-side reverse map and no AltGr juggling.
+guest's configured keyboard layout server-side. A layout-aware server
+does this for the characters of its layout. There is no client-side reverse map and no AltGr juggling.
 
 A Latin-1 character's keysym is its Unicode code point. Further alphabets have
 keysyms of their own, older than Unicode, and every other character is

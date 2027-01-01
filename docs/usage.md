@@ -200,8 +200,10 @@ longer than an hour.
 The program sends the character you want, not the key. The VNC server turns it into a key press of the
 guest. Your own keyboard layout plays no part, but the server's does.
 
-- **A server that knows the guest's layout**, such as openvmm: tell it the same layout the guest uses.
-  If wrong characters appear, correct the setting of the server.
+- **A server that knows the guest's layout:** tell it the same layout the guest uses. If wrong characters
+  appear, correct the setting of the server.
+- **openvmm** presses the keys of a US keyboard, Shift included, unless it has a keyboard layout setting.
+  The guest must use the US layout then, and only ASCII characters arrive. Do not use `--us-shift` with it.
 - **QEMU's own VNC server**, which is the console of a plain Proxmox VM: it presses the right key but
   not Shift, so `x@A2Z|` arrives as `x2A2Z\`. Add `--us-shift`:
 

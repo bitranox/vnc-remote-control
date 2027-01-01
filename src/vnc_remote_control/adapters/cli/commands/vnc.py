@@ -6,8 +6,8 @@ by the global ``--host`` and ``--port`` options (read off the shared
 :class:`CLIContext`). The OCR commands additionally require the tesseract binary,
 a system dependency.
 
-Keyboard model: the server owns the layout. A layout-aware server (such as
-openvmm) maps each keysym to the guest's configured keyboard layout, so ``type``
+Keyboard model: the server owns the layout. A layout-aware server
+maps each keysym to the guest's configured keyboard layout, so ``type``
 sends the X11 keysym of each character. QEMU's own VNC server presses no Shift for a
 keysym, so ``type --us-shift`` holds Shift_L around the characters a US keyboard
 types with Shift; it is opt-in because a layout-aware server needs no help.
