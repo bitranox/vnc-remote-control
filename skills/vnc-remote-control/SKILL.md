@@ -89,12 +89,13 @@ coordinate. (Past "wrong pixel" failures came from reading coordinates off a sca
 ## Gotchas
 
 - **Focus before typing** (see step 5). If text vanishes: screenshot, click the field, type again.
-- **Keyboard layout is server-side, not yours.** You pass the text you want; the client puts each
-  character's Unicode code point on the wire as its keysym. Your own laptop layout is irrelevant.
-  An ordinary X VNC server (measured with TigerVNC) needs no `--us-shift` and takes Latin letters
-  and umlauts this way, but it drops Cyrillic without an error: `type` cannot enter such text there,
-  so `screenshot` after typing any non-Latin character. A layout-aware server (openvmm; on Proxmox
-  the ovm shim derives it from the VM's `keyboard:` key) maps keysyms to the guest layout. If wrong
+- **Keyboard layout is server-side, not yours.** You pass the text you want; the client sends each
+  character's X11 keysym, never a key position, and a tab in the text presses Tab. Your own laptop
+  layout is irrelevant. An ordinary X VNC server (measured with TigerVNC) needs no `--us-shift` and
+  takes any character this way: umlauts, Cyrillic, Greek, Hebrew and Chinese all arrive. A server
+  that looks keysyms up in a key table of its own can drop a character without an error, so
+  `screenshot` after typing any non-Latin character. A layout-aware server (openvmm; on Proxmox the
+  ovm shim derives it from the VM's `keyboard:` key) maps keysyms to the guest layout. If wrong
   characters land on such a server, its layout is misconfigured - fix it there, never compensate per
   keystroke on the client.
 - **QEMU's own VNC server needs `type --us-shift`.** The console of a plain Proxmox VM is QEMU's
@@ -147,8 +148,8 @@ VNC_REMOTE_CONTROL_PASSWORD=secret vnc-remote-control --port 5901 key enter
 The VM's console is a VNC/RFB server on the host. Reach it directly, or SSH-tunnel to the console
 port with `ssh -N -L <local-port>:127.0.0.1:<console-port> <user>@<host>`, then point the client at
 `127.0.0.1:<local-port>` (`-N` because no remote command is wanted, and binding the forward to the
-host's loopback keeps the console off its network). `openvmm` is the ideal layout-aware target so arbitrary
-characters and non-US layouts type reliably.
+host's loopback keeps the console off its network). `openvmm` is a layout-aware target: the characters of the
+guest's own layout, a non-US one included, type reliably; one that layout lacks can be dropped.
 
 A plain Proxmox QEMU VM is different in three ways:
 
