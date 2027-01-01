@@ -6,6 +6,16 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+### Documentation
+
+- The README says first why the program exists and what it is for, and is short. The commands, options and
+  exit codes are in `docs/usage.md`, the Python API in `docs/library.md`.
+- `INSTALL.md` describes one way to install: uv, with uv's own Python 3.15 and a seven-day cooldown for
+  new releases.
+- `ai-disclosure.md` names what CI checks, what no automated test covers, and the decisions made since it
+  was written.
+- `DEVELOPMENT.md` and `SECURITY.md` describe CI and the release as they run now.
+
 ## [1.2.8] - 2026-12-13
 
 ### Fixed

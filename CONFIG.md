@@ -586,7 +586,8 @@ This approach keeps your customizations separate and safe from updates while sti
 
 ## Library Use
 
-You can import the configuration system directly in Python:
+You can import the configuration system directly in Python. The other public names, the VNC client
+among them, are in [docs/library.md](docs/library.md):
 
 ```python
 import vnc_remote_control as btcli

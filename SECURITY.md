@@ -21,12 +21,12 @@ You can expect an initial response within 72 hours.
 
 ## Security Tooling
 
-This project employs the following security measures in CI:
+CI runs every night. These tools check the code and its dependencies there and, except for CodeQL, also
+in `make test`:
 
 - **Bandit** -- static analysis for common Python security issues
 - **CodeQL** -- GitHub code scanning (weekly schedule)
 - **pip-audit** -- dependency vulnerability scanning against the OSV database
-- **Snyk** -- continuous dependency monitoring
 - **Ruff security rules** -- S (flake8-bandit) and B (flake8-bugbear) rulesets
 
 ## Dependency Policy

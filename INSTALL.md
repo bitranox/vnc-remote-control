@@ -1,18 +1,81 @@
-# Installation Guide
+# Installing vnc-remote-control
 
-> The CLI is built on rich-click. OCR additionally needs the `tesseract` system binary (see below).
+Install it on the machine you work on, never on the machines you control. It connects to their VNC
+port over the network or through an SSH tunnel. It runs on Linux, Windows and macOS. Back to the
+[README](README.md).
 
-This guide collects every supported method to install `vnc_remote_control`, including
-isolated environments and system package managers. Pick the option that matches your workflow.
+## Install or update uv
 
+uv installs the program and the Python it needs. Install it first.
 
-## System prerequisites
-
-tesseract is a required system dependency. OCR is core to the tool (the `ocr` and
-`click-text` commands use it), so install tesseract before the package:
+Linux and macOS:
 
 ```bash
-# Debian/Ubuntu
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+You already have uv? Update it:
+
+```bash
+uv self update
+```
+
+If that answers "Self-update is only available for uv binaries installed via the standalone
+installation scripts", a package manager installed uv. Update it there, for example with
+`brew upgrade uv` or `winget upgrade astral-sh.uv`.
+
+## Install vnc-remote-control
+
+It supports Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15. You do not need to install Python yourself,
+uv brings 3.15 along:
+
+```bash
+uv tool install --managed-python --python 3.15 --exclude-newer "7 days" --exclude-newer-package "vnc-remote-control=false" --exclude-newer-package "btx-lib-mail=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" vnc-remote-control
+```
+
+This installs the program in an environment of its own and adds the command `vnc-remote-control`. The
+same command is also there as `vnc_remote_control`. The options are there for a reason:
+
+- `--managed-python --python 3.15` takes uv's own Python 3.15, whatever Python the machine has.
+- `--exclude-newer "7 days"` is a cooldown. uv skips every release younger than 7 days, for all
+  packages the program needs. That leaves time to find and remove a hijacked release before it reaches
+  you.
+- `--exclude-newer-package "NAME=false"` exempts vnc-remote-control and the packages of the same author
+  from the cooldown, so a new release is available at once.
+
+If the shell does not find `vnc-remote-control` afterwards, run this and open a new terminal:
+
+```bash
+uv tool update-shell
+```
+
+Check the installation:
+
+```bash
+vnc-remote-control --version
+```
+
+### Try it without installing
+
+```bash
+uvx --managed-python --python 3.15 --exclude-newer "7 days" --exclude-newer-package "vnc-remote-control=false" --exclude-newer-package "btx-lib-mail=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" vnc-remote-control@latest --help
+```
+
+Put the options and the command you want in place of `--help`.
+
+## Install tesseract
+
+`ocr` and `click-text` read the screen with [tesseract](https://github.com/tesseract-ocr/tesseract).
+Without it they stop with an error. All other commands work without it.
+
+```bash
+# Debian and Ubuntu
 sudo apt-get install tesseract-ocr
 # macOS
 brew install tesseract
@@ -20,138 +83,52 @@ brew install tesseract
 choco install tesseract
 ```
 
-
-## We recommend `uv` to install the package
-
-### `uv` = Ultra-fast Python package manager
-
-> lightning-fast replacement for `pip`, `venv`, `pip-tools`, and `poetry`
-written in Rust, compatible with PEP 621 (`pyproject.toml`)
-
-### `uvx` = On-demand tool runner
-
-> runs tools temporarily in isolated environments without installing them globally
-
-
-## Install uv (if not already installed)
+Check that it is found:
 
 ```bash
-# macOS/Linux
-curl -LsSf https://astral.sh/uv/install.sh | sh
-# Windows (PowerShell)
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+tesseract --version
 ```
 
-## One-shot run via uvx (no install needed)
+## Use it as a library
+
+A new project with uv's own Python 3.15:
 
 ```bash
-uvx vnc_remote_control@latest --help
+uv init --managed-python --python 3.15 myproject
 ```
 
-## Persistent install as CLI tool
+Add the cooldown to its `pyproject.toml`:
+
+```toml
+[tool.uv]
+exclude-newer = "7 days"
+exclude-newer-package = { vnc-remote-control = false, btx-lib-mail = false, lib-cli-exit-tools = false, lib-layered-config = false, lib-log-rich = false }
+python-preference = "only-managed"
+```
+
+Then, in the project folder:
 
 ```bash
-# install the CLI tool (isolated environment, added to PATH)
-uv tool install vnc_remote_control
-
-# upgrade to latest
-uv tool upgrade vnc_remote_control
+uv add vnc-remote-control
 ```
 
-## Install as project dependency
+[Python API](docs/library.md) shows what you can import.
+
+## Update
 
 ```bash
-uv venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
-uv pip install vnc_remote_control
+uv tool upgrade vnc-remote-control
 ```
 
-## Verify installation
+The Python version and the cooldown you installed with are kept. If it says "Nothing to upgrade" but
+there is a newer release, the program was installed with an older Python. Run the
+[install line](#install-vnc-remote-control) again, it replaces the installation.
 
-After any install method, confirm the CLI is available:
+## Uninstall
 
 ```bash
-vnc-remote-control --version
+uv tool uninstall vnc-remote-control
 ```
 
----
-
-## Installation via pip
-
-```bash
-# optional, install in a venv (recommended)
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-# install from PyPI
-pip install vnc_remote_control
-# optional install from GitHub
-pip install "git+https://github.com/bitranox/vnc-remote-control"
-# optional development install from local
-pip install -e ".[dev]"
-# optional install from local runtime only:
-pip install .
-```
-
-## Per-User Installation (No Virtualenv) - from local
-
-```bash
-# install from PyPI
-pip install --user vnc_remote_control
-# optional install from GitHub
-pip install --user "git+https://github.com/bitranox/vnc-remote-control"
-# optional install from local
-pip install --user .
-```
-
-> Note: This respects PEP 668. Avoid using it on system Python builds marked as
-> "externally managed". Ensure `~/.local/bin` (POSIX) is on your PATH so the CLI is available.
-
-## pipx (Isolated CLI-Friendly Environment)
-
-```bash
-# install pipx via pip
-python -m pip install pipx
-# optional install pipx via apt
-sudo apt install pipx
-# install via pipx from PyPI
-pipx install vnc_remote_control
-# optional install via pipx from GitHub
-pipx install "git+https://github.com/bitranox/vnc-remote-control"
-# optional install from local
-pipx install .
-pipx upgrade vnc_remote_control
-# install from Git tag
-pipx install "git+https://github.com/bitranox/vnc-remote-control@v1.1.0"
-```
-
-## From Build Artifacts
-
-```bash
-python -m build
-pip install dist/vnc_remote_control-*.whl
-pip install dist/vnc_remote_control-*.tar.gz   # sdist
-```
-
-## Poetry or PDM Managed Environments
-
-```bash
-# Poetry
-poetry add vnc_remote_control     # as dependency
-poetry install                          # for local dev
-
-# PDM
-pdm add vnc_remote_control
-pdm install
-```
-
-## Install Directly from Git
-
-```bash
-pip install "git+https://github.com/bitranox/vnc-remote-control"
-```
-
-## System Package Managers (Optional Distribution Channels)
-
-- Use [fpm](https://fpm.readthedocs.io/) to repackage the Python wheel into `.deb` or `.rpm` for distribution via `apt` or `yum`/`dnf`.
-
-All methods register both the `vnc_remote_control` and
-`vnc-remote-control` commands on your PATH.
+Configuration files you created stay in place. [Configuration](CONFIG.md#file-locations) lists where
+they are.

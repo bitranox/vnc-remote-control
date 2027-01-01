@@ -36,7 +36,8 @@ Thanks for helping improve **vnc-remote-control**. The sections below summarise 
 Before opening a PR, confirm the following:
 
 - [ ] `make test` passes locally.
-- [ ] Relevant documentation (`README.md`, `DEVELOPMENT.md`, `docs/systemdesign/*`) is updated.
+- [ ] Relevant documentation is updated: `docs/usage.md` for a command or option, `docs/library.md` for a public name, `CONFIG.md` for a setting, `INSTALL.md`, `DEVELOPMENT.md` and `docs/systemdesign/*` for the rest. The `README.md` stays short and links to them.
+- [ ] The shipped skill (`skills/vnc-remote-control/SKILL.md`) still matches the commands.
 - [ ] No generated artefacts or virtual environments are committed.
 - [ ] Version bumps, when required, are made with `make bump-patch` / `bump-minor` / `bump-major`, which update `pyproject.toml`, `CHANGELOG.md` and `src/vnc_remote_control/__init__conf__.py` together.
 

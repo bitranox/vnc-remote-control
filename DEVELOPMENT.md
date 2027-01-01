@@ -135,17 +135,21 @@ a default is structurally compatible. Do not add `transport` to the port.
 The GitHub Actions workflows under `.github/workflows/` are distributed from the
 `default_cicd_public` template; change them there, not in this repository.
 
-- `default_cicd_public.yml` -- lint, type-check and test on Linux, macOS and Windows for every
-  Python version listed in the `pyproject.toml` classifiers, verify the pipx and uv installs and
-  run the notebooks.
+- `default_cicd_public.yml` -- every night and when started by hand, not on a push: lint,
+  type-check and test on Linux and Windows for every Python version listed in the
+  `pyproject.toml` classifiers and on macOS for the newest one, verify the pipx and uv installs
+  and run the notebooks.
+- `codeql.yml` -- a weekly CodeQL scan, also started by hand.
 - `default_release_public.yml` -- on a `v*` tag, builds the artifacts and publishes them to
-  PyPI, with the `PYPI_API_TOKEN` secret when it is set and otherwise through a PyPI Trusted
-  Publisher (OIDC).
+  PyPI through a PyPI Trusted Publisher (OIDC). It runs no tests and stops when a
+  `PYPI_API_TOKEN` secret still exists.
 
 To publish a release:
 
 1. `make bump-patch` (or `bump-minor` / `bump-major`), then commit and push.
-2. `make release` tags the current version and creates the GitHub release; the tag starts
+2. `make test-all` runs the tests on every declared Python version. `make release` refuses a
+   commit without such a pass.
+3. `make release` tags the current version and creates the GitHub release; the tag starts
    `default_release_public.yml`.
 
 ## Codecov
