@@ -72,7 +72,7 @@ if TYPE_CHECKING:
 )
 @option(
     "--port",
-    type=int,
+    type=click.IntRange(1, 65535),
     default=None,
     help="RFB server TCP port for the VNC subcommands (required by them).",
 )
@@ -88,7 +88,7 @@ if TYPE_CHECKING:
     type=float,
     default=1.0,
     show_default=True,
-    help="Multiply every key/click delay by this factor; raise it for a sluggish guest.",
+    help="Multiply every key/click delay by this factor; raise it for a sluggish guest, 0 sends without pauses.",
 )
 @click.pass_context
 def cli(

@@ -71,7 +71,7 @@ After connecting, `width` and `height` hold the size of the screen in pixels.
 | `close() -> None`                                                                                              | Closes the connection. The `with` block calls it                                                                                         |
 | `screenshot(out_path: str, mark: tuple[int, int] \| None = None, grid: int \| None = None) -> tuple[int, int]` | Saves the screen as a PNG and returns its width and height. `mark` draws a crosshair, `grid` a line every N pixels                       |
 | `capture() -> bytearray`                                                                                       | Returns the screen as raw RGB, 3 bytes per pixel, row by row                                                                             |
-| `click(x: int, y: int) -> None`                                                                                | Left click at a pixel                                                                                                                    |
+| `click(x: int, y: int) -> None`                                                                                | Left click at a pixel. `ValueError` for a position outside the screen, before anything is sent                                           |
 | `type_text(text: str, *, us_shift: bool = False) -> None`                                                      | Types the text. A line break is sent as Enter. `us_shift` is explained under [Which characters arrive](usage.md#which-characters-arrive) |
 | `press(name: str) -> None`                                                                                     | Presses a named key, see [the names](usage.md#key). An unknown name raises `ValueError`                                                  |
 | `tap(keysym: int) -> None`                                                                                     | Presses and releases the key with this X11 keysym                                                                                        |
@@ -82,7 +82,7 @@ After connecting, `width` and `height` hold the size of the screen in pixels.
 |--------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `RfbError`   | The login failed, the server offers no supported login, it closed the connection or sent something unexpected, or you are not connected                      |
 | `OSError`    | The server cannot be reached (`ConnectionRefusedError`, `socket.gaierror`), it does not answer in time (`TimeoutError`), or the screenshot cannot be written |
-| `ValueError` | `press` does not know the key name                                                                                                                           |
+| `ValueError` | `press` does not know the key name, `click` is outside the screen, or an `RfbTimings` pause is out of range                                                  |
 
 `RfbError` is a plain `Exception`, not an `OSError`, so catch both.
 
@@ -99,7 +99,8 @@ RfbTimings(
 ```
 
 The pauses in seconds: how long a key is held, the gap after it, the gap between moving and clicking, how
-long the button is held, and the gap after the click. The object cannot be changed.
+long the button is held, and the gap after the click. The object cannot be
+changed. A pause that is not between 0 and 3600 raises `ValueError`.
 `scaled(factor: float) -> RfbTimings` returns a copy with every pause multiplied:
 
 ```python

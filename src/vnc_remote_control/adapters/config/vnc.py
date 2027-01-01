@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, cast
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ...domain.errors import ConfigurationError
-from ...domain.timing import RfbTimings
+from ...domain.timing import MAX_DELAY_SECONDS, RfbTimings
 
 if TYPE_CHECKING:
     from lib_layered_config import Config
@@ -21,15 +21,15 @@ _DEFAULTS = RfbTimings()
 
 
 class VncConfigModel(BaseModel):
-    """Validated ``[vnc]`` timing settings (seconds, each must be positive)."""
+    """Validated ``[vnc]`` timing settings (seconds, each positive and at most an hour)."""
 
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(extra="ignore", allow_inf_nan=False)
 
-    key_down_hold: float = Field(default=_DEFAULTS.key_down_hold, gt=0)
-    key_up_gap: float = Field(default=_DEFAULTS.key_up_gap, gt=0)
-    click_move_gap: float = Field(default=_DEFAULTS.click_move_gap, gt=0)
-    click_hold: float = Field(default=_DEFAULTS.click_hold, gt=0)
-    click_release_gap: float = Field(default=_DEFAULTS.click_release_gap, gt=0)
+    key_down_hold: float = Field(default=_DEFAULTS.key_down_hold, gt=0, le=MAX_DELAY_SECONDS)
+    key_up_gap: float = Field(default=_DEFAULTS.key_up_gap, gt=0, le=MAX_DELAY_SECONDS)
+    click_move_gap: float = Field(default=_DEFAULTS.click_move_gap, gt=0, le=MAX_DELAY_SECONDS)
+    click_hold: float = Field(default=_DEFAULTS.click_hold, gt=0, le=MAX_DELAY_SECONDS)
+    click_release_gap: float = Field(default=_DEFAULTS.click_release_gap, gt=0, le=MAX_DELAY_SECONDS)
 
 
 class InvalidVncConfigError(ConfigurationError):
@@ -81,7 +81,7 @@ def build_rfb_timings(config: Config) -> RfbTimings:
         absent or empty.
 
     Raises:
-        InvalidVncConfigError: A value in the section is not a positive number.
+        InvalidVncConfigError: A value in the section is not a positive number of at most 3600 seconds.
     """
     raw: object = config.get("vnc", default={})
     try:

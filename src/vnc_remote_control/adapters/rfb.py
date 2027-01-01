@@ -208,7 +208,13 @@ class RfbClient:
         self._conn().sendall(struct.pack(">BBHH", 5, mask, x, y))
 
     def click(self, x: int, y: int) -> None:
-        """Send a left-button click at pixel position ``(x, y)``."""
+        """Send a left-button click at pixel position ``(x, y)``, counted from 0 at the top left.
+
+        Raises:
+            ValueError: The position is outside the screen; nothing was sent.
+        """
+        if not (0 <= x < self.width and 0 <= y < self.height):
+            raise ValueError(f"position ({x}, {y}) is outside the screen ({self.width}x{self.height})")
         self._pointer(0, x, y)
         time.sleep(self._timings.click_move_gap)
         self._pointer(1, x, y)

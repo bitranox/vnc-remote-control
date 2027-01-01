@@ -65,6 +65,8 @@ def _client(ctx: click.Context) -> RfbClient:
         click.exceptions.Exit: The configuration could not be loaded, or its ``[vnc]``
             section holds an invalid value (exit 78, one ``Error: vnc.<key>: ...`` line per
             problem): the timings would otherwise silently fall back to the defaults.
+        click.BadParameter: ``--delay-scale`` makes a pause negative, endless or longer than
+            an hour.
     """
     host, port, password = _server(ctx)
     cli_ctx = get_cli_context(ctx)
@@ -74,7 +76,11 @@ def _client(ctx: click.Context) -> RfbClient:
         for problem in exc.problems:
             safe_console.echo(f"Error: {problem}", err=True)
         ctx.exit(ExitCode.CONFIG_ERROR)
-    return RfbClient(host, port, password=password, timings=configured.scaled(cli_ctx.delay_scale))
+    try:
+        timings = configured.scaled(cli_ctx.delay_scale)
+    except ValueError as exc:
+        raise click.BadParameter(str(exc), ctx=ctx, param_hint="'--delay-scale'") from None
+    return RfbClient(host, port, password=password, timings=timings)
 
 
 def _parse_xy(_ctx: click.Context, _param: click.Parameter, value: str | None) -> tuple[int, int] | None:

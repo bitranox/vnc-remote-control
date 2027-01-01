@@ -351,7 +351,11 @@ def test_build_rfb_timings_reads_vnc_section(config_factory: Callable[[dict[str,
 
 
 @pytest.mark.os_agnostic
-@pytest.mark.parametrize("value", ["-1", "abc"], ids=["not-positive", "not-a-number"])
+@pytest.mark.parametrize(
+    "value",
+    ["-1", "abc", "inf", "nan", "1e300"],
+    ids=["not-positive", "not-a-number", "infinite", "nan", "longer-than-an-hour"],
+)
 def test_an_invalid_vnc_setting_refuses_with_exit_78_and_one_line(
     cli_runner: CliRunner, monkeypatch: pytest.MonkeyPatch, value: str
 ) -> None:
@@ -368,6 +372,62 @@ def test_an_invalid_vnc_setting_refuses_with_exit_78_and_one_line(
     assert refusals[0].startswith("Error: vnc.key_up_gap: "), result.stderr
     assert "errors.pydantic.dev" not in result.stderr
     assert "Traceback" not in result.stderr
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("port", ["-1", "0", "65536"])
+def test_a_port_outside_the_tcp_range_is_a_usage_error(
+    cli_runner: CliRunner, monkeypatch: pytest.MonkeyPatch, port: str
+) -> None:
+    """TCP ports run from 1 to 65535; anything else is refused before connecting."""
+    monkeypatch.setattr(vnc_cmd, "RfbClient", _FakeClient)
+    _FakeClient.last_click = None
+
+    result = cli_runner.invoke(cli_mod.cli, ["--port", port, "click", "1", "2"], obj=build_production)
+
+    assert result.exit_code == 2, result.output
+    assert "--port" in result.stderr
+    assert _FakeClient.last_click is None
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("port", ["1", "65535"])
+def test_the_ends_of_the_tcp_range_are_accepted(
+    cli_runner: CliRunner, monkeypatch: pytest.MonkeyPatch, port: str
+) -> None:
+    """Both end values are real ports."""
+    monkeypatch.setattr(vnc_cmd, "RfbClient", _FakeClient)
+    result = cli_runner.invoke(cli_mod.cli, ["--port", port, "click", "1", "2"], obj=build_production)
+    assert result.exit_code == 0, result.output
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("scale", ["-1", "nan", "inf", "-inf", "1e300"])
+def test_an_unusable_delay_scale_is_a_usage_error(
+    cli_runner: CliRunner, monkeypatch: pytest.MonkeyPatch, scale: str
+) -> None:
+    """A pause nobody can wait for would fail between key-down and key-up and leave the key held."""
+    monkeypatch.setattr(vnc_cmd, "RfbClient", _FakeClient)
+    _FakeClient.last_click = None
+
+    result = cli_runner.invoke(
+        cli_mod.cli, ["--port", "5901", "--delay-scale", scale, "click", "1", "2"], obj=build_production
+    )
+
+    assert result.exit_code == 2, result.output
+    assert "--delay-scale" in result.stderr
+    assert _FakeClient.last_click is None
+
+
+@pytest.mark.os_agnostic
+def test_delay_scale_zero_sends_without_pauses(cli_runner: CliRunner, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Zero means no pauses at all, which a fast guest can take."""
+    monkeypatch.setattr(vnc_cmd, "RfbClient", _FakeClient)
+    result = cli_runner.invoke(
+        cli_mod.cli, ["--port", "5901", "--delay-scale", "0", "click", "1", "2"], obj=build_production
+    )
+    assert result.exit_code == 0, result.output
+    assert _FakeClient.last_timings == RfbTimings(0, 0, 0, 0, 0)
 
 
 def _flattened(text: str) -> str:

@@ -527,7 +527,7 @@ which applies on top of whatever the configuration resolves to.
 | `click_hold`        | 0.12    | Between a button-down and the button-up edge         |
 | `click_release_gap` | 0.2     | After releasing the button                           |
 
-Each value must be a positive number. Set one in a config file, as an environment variable
+Each value must be a positive number of at most 3600 seconds. Set one in a config file, as an environment variable
 (`VNC_REMOTE_CONTROL___VNC__KEY_UP_GAP=0.2`), in a `.env` file (`VNC__KEY_UP_GAP=0.2`), or with
 `--set vnc.key_up_gap=0.2`. An invalid value makes a VNC command exit 78 with one
 `Error: vnc.<key>: <reason>` line.

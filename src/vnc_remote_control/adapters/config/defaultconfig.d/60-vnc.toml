@@ -14,7 +14,7 @@
 #   - .env files (no prefix): VNC__<KEY>=<VALUE>
 #   - The CLI: --set vnc.<key>=<value>
 #
-# Each value must be a positive number.
+# Each value must be a positive number of at most 3600 seconds.
 #
 [vnc]
 

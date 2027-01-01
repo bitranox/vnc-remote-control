@@ -373,3 +373,28 @@ def test_screenshot_writes_a_valid_png(monkeypatch: pytest.MonkeyPatch, tmp_path
     assert png.startswith(_PNG_MAGIC)
     # IHDR width/height live right after the 8-byte magic + 4-byte length + "IHDR".
     assert struct.unpack(">II", png[16:24]) == (2, 2)
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("point", [(-1, 0), (0, -1), (4, 0), (0, 3), (70_000, 0)])
+def test_click_outside_the_screen_sends_nothing(monkeypatch: pytest.MonkeyPatch, point: tuple[int, int]) -> None:
+    """A position off the screen is refused by name, before any pointer event."""
+    client, sock = _connected(monkeypatch, _handshake(4, 3))
+    sent_before = list(sock.sent)
+
+    with pytest.raises(ValueError, match=r"outside the screen \(4x3\)"):
+        client.click(*point)
+
+    assert sock.sent == sent_before
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize("point", [(0, 0), (3, 2)])
+def test_click_reaches_the_corners(monkeypatch: pytest.MonkeyPatch, point: tuple[int, int]) -> None:
+    """The first and the last pixel are both on the screen."""
+    monkeypatch.setattr("vnc_remote_control.adapters.rfb.time.sleep", _no_sleep)
+    client, sock = _connected(monkeypatch, _handshake(4, 3))
+
+    client.click(*point)
+
+    assert sock.sent[-3:] == [struct.pack(">BBHH", 5, mask, *point) for mask in (0, 1, 0)]

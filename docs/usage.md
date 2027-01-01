@@ -38,7 +38,7 @@ vnc-remote-control --host 192.0.2.10 --port 5901 key enter
 | Option                          | Default     | What it does                                                                                    |
 |---------------------------------|-------------|-------------------------------------------------------------------------------------------------|
 | `--host TEXT`                   | `127.0.0.1` | The VNC server                                                                                  |
-| `--port INTEGER`                | none        | Its TCP port. The six screen commands need it                                                   |
+| `--port INTEGER`                | none        | Its TCP port, 1 to 65535. The six screen commands need it                                       |
 | `--password TEXT`               | none        | The VNC password. Better: the variable `VNC_REMOTE_CONTROL_PASSWORD`, see [Password](#password) |
 | `--delay-scale FLOAT`           | `1.0`       | Multiplies every pause between key and mouse events, see [Slow guests](#slow-guests)            |
 | `--set SECTION.KEY=VALUE`       | none        | Overrides one configuration setting for this call. Can be given several times                   |
@@ -126,6 +126,7 @@ vnc-remote-control --port PORT click X Y
 ```
 
 A left click. `0 0` is the top left corner. X and Y are pixels of the unscaled screenshot.
+A position outside the screen is refused with exit code 22.
 
 ### `type`
 
@@ -183,14 +184,15 @@ long:
 vnc-remote-control --port 5901 --delay-scale 2 type "slow guest"
 ```
 
-Or change a single pause. The values are seconds and must be greater than 0:
+Or change a single pause. The values are seconds, greater than 0 and at most 3600:
 
 ```bash
 vnc-remote-control --port 5901 --set vnc.key_up_gap=0.2 type "hi"
 ```
 
 [Configuration](../CONFIG.md#the-vnc-section-event-timing) lists the five pauses and how to keep a
-value for all calls. `--delay-scale` is applied on top.
+value for all calls. `--delay-scale` is applied on top: 0 sends without pauses, and a pause may not end up
+longer than an hour.
 
 ## Which characters arrive
 
@@ -314,9 +316,9 @@ The keys of the `[email]` section, with the rules for attachments, are in the
 |------|--------------------------------------------------------------------------------------------------------------------------------------------------|
 | 0    | Done. Also when `ocr --grep` found nothing                                                                                                       |
 | 1    | Failed: `click-text` found no matching word, the VNC password is wrong or missing, the server sent something unexpected, or tesseract is missing |
-| 2    | Wrong call, such as a missing `--port`, or a file or folder that does not exist                                                                  |
+| 2    | Wrong call, such as a missing `--port` or an unusable `--delay-scale`, or a file or folder that does not exist                                   |
 | 13   | No permission to write the file                                                                                                                  |
-| 22   | Invalid value, such as an unknown key name, or an email without a sender                                                                         |
+| 22   | Invalid value, such as an unknown key name, a click outside the screen, or an email without a sender                                             |
 | 69   | The email could not be sent                                                                                                                      |
 | 77   | The security rules refused an email attachment                                                                                                   |
 | 78   | The configuration is invalid, or names no SMTP server for an email. Each problem is one line on stderr                                           |

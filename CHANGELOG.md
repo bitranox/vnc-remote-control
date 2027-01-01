@@ -16,6 +16,11 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   left a picture of the screen there.
 - A screenshot no longer fails with "unexpected server message" when the server rings its bell or sends its
   clipboard or colour map first.
+- Out-of-range values are refused before anything is sent. `--port` takes 1 to 65535. A pause from
+  `--delay-scale` or the `[vnc]` section is at most 3600 seconds and never negative, infinite or NaN;
+  such a value used to fail after the key-down and left the key held on the guest. A click outside the
+  screen raises `ValueError` naming the screen size instead of a `struct.error` or a click that
+  lands elsewhere.
 
 ### Documentation
 
