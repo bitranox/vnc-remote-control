@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import logging
 import tempfile
+from pathlib import Path
 
 import lib_log_rich.runtime
 import rich_click as click
@@ -96,24 +97,21 @@ def _parse_xy(_ctx: click.Context, _param: click.Parameter, value: str | None) -
         raise click.BadParameter("X and Y must be integers") from exc
 
 
-def _temp_png() -> str:
-    """Return a fresh temp PNG path."""
-    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-        return tmp.name
-
-
 def _ocr_words(host: str, port: int, password: str | None, min_confidence: float) -> list[ocr.Word]:
     """Screenshot the framebuffer, OCR it, and return parsed words.
 
     Raises ``RfbError`` when the required tesseract binary is unavailable so the
-    CLI boundary maps it to a clear nonzero exit.
+    CLI boundary maps it to a clear nonzero exit. The screenshot can show private
+    data, so it lives in a directory only this user can read and is removed
+    whether or not the run succeeds.
     """
     if not ocr.tesseract_available():
         raise RfbError(ocr.TESSERACT_REQUIRED_MSG)
-    png = _temp_png()
-    with RfbClient(host, port, password=password) as client:
-        client.screenshot(png)
-    tsv = ocr.run_tesseract_tsv(png)
+    with tempfile.TemporaryDirectory(prefix="vnc-remote-control-") as directory:
+        png = str(Path(directory) / "screen.png")
+        with RfbClient(host, port, password=password) as client:
+            client.screenshot(png)
+        tsv = ocr.run_tesseract_tsv(png)
     if tsv is None:
         raise RfbError(f"{ocr.TESSERACT_REQUIRED_MSG} (tesseract run failed)")
     return ocr.parse_tsv(tsv, min_confidence=min_confidence)

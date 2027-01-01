@@ -10,6 +10,11 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 - Runtime floors raised: `lib_cli_exit_tools>=2.5.1`, `lib_layered_config>=9.2.1`.
 
+### Fixed
+
+- `ocr` and `click-text` delete the screenshot they take. It stayed in the temporary folder, so every run
+  left a picture of the screen there.
+
 ### Documentation
 
 - The README says first why the program exists and what it is for, and is short. The commands, options and

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import tempfile
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -10,6 +12,7 @@ from vnc_remote_control.adapters import cli as cli_mod
 from vnc_remote_control.adapters import ocr
 from vnc_remote_control.adapters.cli.commands import vnc as vnc_cmd
 from vnc_remote_control.adapters.config.vnc import build_rfb_timings
+from vnc_remote_control.adapters.rfb import RfbError
 from vnc_remote_control.composition import build_production
 from vnc_remote_control.domain import keymap
 from vnc_remote_control.domain.timing import RfbTimings
@@ -232,6 +235,79 @@ def test_ocr_words_screenshots_then_parses(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(ocr, "run_tesseract_tsv", _fake_tsv)
     words = vnc_cmd._ocr_words("127.0.0.1", 5901, None, ocr.DEFAULT_MIN_CONFIDENCE)  # type: ignore[reportPrivateUsage]
     assert [w.text for w in words] == ["Start", "Cancel"]
+
+
+class _WritingClient(_FakeClient):
+    """A stand-in RfbClient whose screenshot writes the file, as the real one does."""
+
+    def screenshot(
+        self,
+        out_path: str,
+        mark: tuple[int, int] | None = None,
+        grid: int | None = None,
+    ) -> tuple[int, int]:
+        Path(out_path).write_bytes(b"screen content")
+        return 1024, 768
+
+
+class _BreakingClient(_WritingClient):
+    """A stand-in RfbClient that fails after part of the screenshot was written."""
+
+    def screenshot(
+        self,
+        out_path: str,
+        mark: tuple[int, int] | None = None,
+        grid: int | None = None,
+    ) -> tuple[int, int]:
+        super().screenshot(out_path, mark, grid)
+        raise RfbError("connection closed")
+
+
+def _tsv_of_existing_file(png_path: str) -> str | None:
+    """Tesseract stand-in that, like the real one, needs the screenshot to be there."""
+    assert Path(png_path).read_bytes() == b"screen content"
+    return _TSV_SAMPLE
+
+
+def _tesseract_fails(_png_path: str) -> str | None:
+    return None
+
+
+@pytest.fixture
+def ocr_temp_dir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """Send temp files to an empty directory, with tesseract reported as present."""
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(ocr, "tesseract_available", _tesseract_present)
+    return tmp_path
+
+
+@pytest.mark.os_agnostic
+def test_ocr_leaves_no_screenshot_behind(monkeypatch: pytest.MonkeyPatch, ocr_temp_dir: Path) -> None:
+    """The screenshot can show private data, so OCR removes it when done."""
+    monkeypatch.setattr(vnc_cmd, "RfbClient", _WritingClient)
+    monkeypatch.setattr(ocr, "run_tesseract_tsv", _tsv_of_existing_file)
+    words = vnc_cmd._ocr_words("127.0.0.1", 5901, None, ocr.DEFAULT_MIN_CONFIDENCE)  # type: ignore[reportPrivateUsage]
+    assert [w.text for w in words] == ["Start", "Cancel"]
+    assert list(ocr_temp_dir.iterdir()) == []
+
+
+@pytest.mark.os_agnostic
+def test_ocr_leaves_no_screenshot_when_tesseract_fails(monkeypatch: pytest.MonkeyPatch, ocr_temp_dir: Path) -> None:
+    """A failed tesseract run is reported and still removes the screenshot."""
+    monkeypatch.setattr(vnc_cmd, "RfbClient", _WritingClient)
+    monkeypatch.setattr(ocr, "run_tesseract_tsv", _tesseract_fails)
+    with pytest.raises(RfbError, match="tesseract run failed"):
+        vnc_cmd._ocr_words("127.0.0.1", 5901, None, ocr.DEFAULT_MIN_CONFIDENCE)  # type: ignore[reportPrivateUsage]
+    assert list(ocr_temp_dir.iterdir()) == []
+
+
+@pytest.mark.os_agnostic
+def test_ocr_leaves_no_screenshot_when_the_capture_fails(monkeypatch: pytest.MonkeyPatch, ocr_temp_dir: Path) -> None:
+    """A connection lost during the screenshot leaves no partial file either."""
+    monkeypatch.setattr(vnc_cmd, "RfbClient", _BreakingClient)
+    with pytest.raises(RfbError, match="connection closed"):
+        vnc_cmd._ocr_words("127.0.0.1", 5901, None, ocr.DEFAULT_MIN_CONFIDENCE)  # type: ignore[reportPrivateUsage]
+    assert list(ocr_temp_dir.iterdir()) == []
 
 
 def _close(actual: float, expected: float) -> bool:
