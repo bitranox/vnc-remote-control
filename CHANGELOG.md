@@ -15,6 +15,9 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 - `ai-disclosure.md` names what CI checks, what no automated test covers, and the decisions made since it
   was written.
 - `DEVELOPMENT.md` and `SECURITY.md` describe CI and the release as they run now.
+- The Claude Code skill installs the program with the same cooldown. It says that an OCR pattern is
+  searched inside one word at a time, that an ordinary X VNC server drops Cyrillic letters without an
+  error, where `--delay-scale` and `--set` go, and what to do when the console freezes.
 
 ## [1.2.8] - 2026-12-13
 

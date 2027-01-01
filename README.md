@@ -10,6 +10,7 @@
 [![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-46A3FF?logo=ruff&labelColor=000)](https://docs.astral.sh/ruff/)
 [![codecov](https://codecov.io/gh/bitranox/vnc-remote-control/branch/main/graph/badge.svg)](https://codecov.io/gh/bitranox/vnc-remote-control/tree/main)
 [![security: bandit](https://img.shields.io/badge/security-bandit-yellow.svg)](https://github.com/PyCQA/bandit)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue.svg)](https://deepwiki.com/bitranox/vnc-remote-control)
 
 Some machines can only be reached through their screen: a VM that has no network yet, an old program
 that is nothing but a window, a server whose console is a VNC port. A person clicks through them by
@@ -102,6 +103,10 @@ Code:
 - [Contributing](https://github.com/bitranox/vnc-remote-control/blob/main/CONTRIBUTING.md)
 - [Development](https://github.com/bitranox/vnc-remote-control/blob/main/DEVELOPMENT.md)
 - [Module reference](https://github.com/bitranox/vnc-remote-control/blob/main/docs/systemdesign/module_reference.md)
+
+Explore the code: [architecture diagram](https://gitdiagram.com/bitranox/vnc-remote-control) (GitDiagram),
+[ask questions about it](https://deepwiki.com/bitranox/vnc-remote-control) (DeepWiki). Both are made by AI of third
+parties and may contain errors.
 
 ## License
 

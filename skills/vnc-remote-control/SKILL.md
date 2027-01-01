@@ -29,8 +29,8 @@ are present on the machine you drive FROM (never on the target):
 
 ```bash
 # the CLI - persistent on PATH via uv; installs it, or upgrades an older install
-uv tool install --upgrade vnc-remote-control
-# tesseract is a REQUIRED system dependency (OCR is how you find what to click)
+uv tool install --upgrade --managed-python --python 3.15 --exclude-newer "7 days" --exclude-newer-package "vnc-remote-control=false" --exclude-newer-package "btx-lib-mail=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" vnc-remote-control
+# tesseract: `ocr` and `click-text` need it (OCR is how you find what to click); the rest runs without
 command -v tesseract >/dev/null || sudo apt-get install -y tesseract-ocr   # macOS: brew install tesseract | Windows: choco install tesseract
 ```
 
@@ -39,8 +39,19 @@ release was installed, and this skill describes the latest one. An older install
 documented here and stops with `No such option '--us-shift'`; `vnc-remote-control --version`
 shows what you have.
 
-For a one-off without a persistent install, `uvx vnc-remote-control ...` runs it on demand (uv
-fetches it each run); tesseract is still required. Then drive the target with the commands below.
+`--exclude-newer "7 days"` is a cooldown: a dependency released less than a week ago is skipped. The
+`--exclude-newer-package` options exempt the tool and its author's own libraries from it, and uv
+brings Python 3.15 along.
+Keep the line whole: without the exemptions uv can install an older release.
+
+For a one-off without a persistent install, `uvx` runs it with the same options; `ocr` and
+`click-text` still need tesseract:
+
+```bash
+uvx --managed-python --python 3.15 --exclude-newer "7 days" --exclude-newer-package "vnc-remote-control=false" --exclude-newer-package "btx-lib-mail=false" --exclude-newer-package "lib-cli-exit-tools=false" --exclude-newer-package "lib-layered-config=false" --exclude-newer-package "lib-log-rich=false" vnc-remote-control@latest --port 5901 key enter
+```
+
+Then drive the target with the commands below.
 
 ## Commands
 
@@ -58,8 +69,8 @@ commands) run without it.
 | `click-text "PATTERN"`                        | Click the first on-screen word matching the pattern                                             |
 
 ```bash
-vnc-remote-control --port 5901 screenshot /tmp/g.png --grid 50
-vnc-remote-control --host 10.0.0.5 --port 5901 click-text "Next"
+vnc-remote-control --port 5901 screenshot g.png --grid 50
+vnc-remote-control --host 192.0.2.10 --port 5901 click-text "Next"
 vnc-remote-control --port 5901 type "chkdsk c: /f" --enter
 ```
 
@@ -72,17 +83,20 @@ coordinate. (Past "wrong pixel" failures came from reading coordinates off a sca
 1. **Capture and look.** `screenshot out.png` - view it at NATIVE size (do not let the viewer downscale).
 2. **Read coordinates directly** off `out.png` - there is no scale factor to undo.
 3. **Verify before committing:** `screenshot out.png --mark X,Y` and check the crosshair lands on target (`--grid 50` adds a ruler).
-4. **Prefer clicking by label** over guessing pixels: `ocr --grep "Sign in"` then `click <cx> <cy>`, or one-shot `click-text "Sign in"`. `click-text` only sees text OCR can read - low-contrast or placeholder hints (a faint greyed-out search box), icons, and untitled controls are missed and it fails; fall back to reading the pixel off the screenshot and `click X Y`.
+4. **Prefer clicking by label** over guessing pixels: `ocr --grep "Sign"` then `click <cx> <cy>`, or one-shot `click-text "Sign"`. The pattern (a regular expression, case ignored) is searched inside ONE word at a time (`"Log"` also finds `Logout`, `"^Log$"` does not), so for a label of several words pass one of them: `"Sign in"` never matches. `click-text` clicks the first match on the screen; when `ocr --grep` lists several, `click` the right one's center. `click-text` only sees text OCR can read - low-contrast or placeholder hints (a faint greyed-out search box), icons, and untitled controls are missed and it fails; fall back to reading the pixel off the screenshot and `click X Y`.
 5. **Focus, then type.** A freshly opened window/field often does NOT have keyboard focus. Click into the text field first, THEN `type`. Skipping the click is the #1 reason typed text seems to vanish.
 
 ## Gotchas
 
 - **Focus before typing** (see step 5). If text vanishes: screenshot, click the field, type again.
 - **Keyboard layout is server-side, not yours.** You pass the text you want; the client puts each
-  character's Unicode code point on the wire as its keysym (like any VNC client). Your own laptop
-  layout is irrelevant. A layout-aware server (openvmm; on Proxmox the ovm shim derives it from the
-  VM's `keyboard:` key) maps keysyms to the guest layout. If wrong characters land on such a server,
-  its layout is misconfigured - fix it there, never compensate per keystroke on the client.
+  character's Unicode code point on the wire as its keysym. Your own laptop layout is irrelevant.
+  An ordinary X VNC server (measured with TigerVNC) needs no `--us-shift` and takes Latin letters
+  and umlauts this way, but it drops Cyrillic without an error: `type` cannot enter such text there,
+  so `screenshot` after typing any non-Latin character. A layout-aware server (openvmm; on Proxmox
+  the ovm shim derives it from the VM's `keyboard:` key) maps keysyms to the guest layout. If wrong
+  characters land on such a server, its layout is misconfigured - fix it there, never compensate per
+  keystroke on the client.
 - **QEMU's own VNC server needs `type --us-shift`.** The console of a plain Proxmox VM is QEMU's
   VNC, which turns a keysym into the scancode of its key in the VM's keymap (`keyboard:`, default
   en-us) but presses no Shift for it: `type 'x@A2Z|'` lands as `x2A2Z\` (letters keep their case,
@@ -92,9 +106,10 @@ coordinate. (Past "wrong pixel" failures came from reading coordinates off a sca
   match the VM's keymap: a German guest layout under the default en-us keymap turns `-` into `ss`,
   so pick U.S. English in an installer driven this way. All of this was measured with the default
   en-us keymap; whether `--us-shift` fits a VM with another `keyboard:` value is untested.
-- **Sluggish guests drop fast input.** Slow it down: `--delay-scale 2` multiplies every delay, or set
-  individual gaps via `--set vnc.key_up_gap=0.2` (keys: `key_down_hold`, `key_up_gap`, `click_move_gap`,
-  `click_hold`, `click_release_gap`).
+- **Sluggish guests drop fast input.** Slow it down with an option BEFORE the command:
+  `vnc-remote-control --port 5901 --delay-scale 2 type "hello"` multiplies every delay, and
+  `--set vnc.key_up_gap=0.2` in the same place sets one gap in seconds (keys: `key_down_hold`,
+  `key_up_gap`, `click_move_gap`, `click_hold`, `click_release_gap`).
 - **Nothing happened, or an error? READ the screen before re-sending input - ROOT-CAUSE it.** When a
   click/keystroke seems to have no effect or the flow stops, `screenshot` + `ocr` FIRST and act on what
   the screen ACTUALLY says (an error dialog, a validation message, a progress indicator, a greyed-out or
@@ -108,8 +123,12 @@ coordinate. (Past "wrong pixel" failures came from reading coordinates off a sca
   then Space: Enter fires the default No. A black framebuffer can be display power-save with the
   prompt still up, and one click wakes it.
 - **A VNC console is a flaky external resource** - it can freeze, drop, or lag mid-session. Verify the
-  screen state before acting on it, retry under a timeout, and never assume a keystroke landed. For the
-  self-healing patterns, see `bitranox:coding-resilience`.
+  screen state before acting on it, and never assume a keystroke landed. While it does not answer,
+  repeat only `screenshot`, which changes nothing: bound each try (`timeout 30 ...` on Linux), wait
+  5, 10, 15 and 20 seconds between the tries, and after the fifth failed try stop and report the
+  console as gone.
+  Once a picture comes back, read it before you send any input, and re-send only as the rule above
+  allows.
 
 ## Authentication
 
@@ -117,7 +136,7 @@ coordinate. (Past "wrong pixel" failures came from reading coordinates off a sca
   asks for a VNC password instead: see "Proxmox / no-network VMs".
 - **VNC password:** pass it via the `VNC_REMOTE_CONTROL_PASSWORD` env var (which `--password` reads by
   default), NOT on the command line - a password in argv is visible in `ps`. TLS/VeNCrypt and Apple
-  Remote Desktop auth are not supported. (demand gated)
+  Remote Desktop auth are not supported.
 
 ```bash
 VNC_REMOTE_CONTROL_PASSWORD=secret vnc-remote-control --port 5901 key enter

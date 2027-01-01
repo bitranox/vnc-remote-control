@@ -466,6 +466,7 @@ problem, never with the refused value.
 |-------------------|----------|-----------------------------------------------------------------------------------------|
 | `parse_override`  | function | Split one `SECTION.KEY[.SUBKEY...]=VALUE` string into a `ConfigOverride`                |
 | `coerce_value`    | function | Read a raw value as JSON (bool, number, null, array, object), falling back to the text  |
+| `json_loads`      | function | Parse JSON text, refusing NaN, Infinity and numbers that overflow                       |
 | `nest_overrides`  | function | Parse all `--set` values into the nested mapping they override, refusing contradictions |
 | `apply_overrides` | function | Deep-merge the overrides into a `Config`, recording their provenance as `CLI_LAYER`     |
 | `ConfigOverride`  | class    | One parsed override: section, key path and value                                        |
@@ -506,7 +507,3 @@ Use `composition.build_testing()` to wire all in-memory adapters. It wires the r
 | `managed_traceback_state` | Resets/restores traceback configuration                                                                                                                                 |
 | `isolated_logging_state`  | Autouse: after every test, shuts the lib_log_rich runtime down and restores the root logger; yields that restore step                                                   |
 | `user_layer_in_tmp_path`  | Points every OS's user-layer location (`HOME`, `USERPROFILE`, `XDG_CONFIG_HOME`, `APPDATA`, `LOCALAPPDATA`) at `tmp_path` and returns it, so a real deploy writes there |
-
----
-
-**Last Updated:** 2026-10-15 (template sync to bitranox_template_py_cli 2.4.1)
