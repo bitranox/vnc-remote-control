@@ -21,6 +21,11 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
   such a value used to fail after the key-down and left the key held on the guest. A click outside the
   screen raises `ValueError` naming the screen size instead of a `struct.error` or a click that
   lands elsewhere.
+- `send-email --smtp-host H` and `send-notification --smtp-host H` send through `H` when the
+  configuration names no SMTP host. They exited 78 "No SMTP hosts configured" before.
+- `filter_words`, `run_tesseract_tsv` and `tesseract_available` can be imported from
+  `vnc_remote_control`, like the other OCR functions.
+- `config-deploy --help` names `config.d/60-vnc.toml` among the files it writes.
 
 ### Documentation
 

@@ -8,23 +8,18 @@ How to use `vnc_remote_control` from your own Python code. Back to the [README](
 Take a screenshot, find a word with tesseract, click it and type:
 
 ```python
-import subprocess
-
-from vnc_remote_control import RfbClient, RfbError, first_match, parse_tsv
+from vnc_remote_control import RfbClient, RfbError, first_match, parse_tsv, run_tesseract_tsv
 
 try:
     with RfbClient("127.0.0.1", 5901) as client:
         width, height = client.screenshot("screen.png")
         print(f"{width}x{height}")
 
-        tsv = subprocess.run(
-            ["tesseract", "screen.png", "stdout", "--psm", "11", "tsv"],
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-        ).stdout
-        word = first_match(parse_tsv(tsv), "next")
-        if word is None:
+        tsv = run_tesseract_tsv("screen.png")
+        word = first_match(parse_tsv(tsv), "next") if tsv else None
+        if tsv is None:
+            print("tesseract is missing or failed")
+        elif word is None:
             print("the word is not on the screen")
         else:
             client.click(word.cx, word.cy)
@@ -41,8 +36,6 @@ With the word "Next" on an 800x600 screen this prints:
 800x600
 clicked Next at 275,15
 ```
-
-The library has no function that runs tesseract, so the example calls it itself.
 
 ## `RfbClient`
 
@@ -111,11 +104,15 @@ slow = RfbClient("127.0.0.1", 5901, timings=RfbTimings().scaled(2))
 
 ## Words on the screen
 
+- `tesseract_available() -> bool` tells whether the program `tesseract` is installed.
+- `run_tesseract_tsv(png_path: str) -> str | None` runs tesseract on a picture and returns its TSV output,
+  or `None` when tesseract is missing or failed.
 - `parse_tsv(tsv: str, min_confidence: float = 40.0) -> list[Word]` reads the TSV output of tesseract.
   Words with this confidence or less are left out. Text that is not such output gives an empty list.
-- `first_match(words: list[Word], pattern: str) -> Word | None` returns the first word that matches the
-  regular expression, or `None`. Upper and lower case do not matter. Each word is compared alone, so a
-  pattern with a space never matches.
+- `filter_words(words: list[Word], pattern: str) -> list[Word]` returns the words that match the regular
+  expression. Upper and lower case do not matter. Each word is compared alone, so a pattern with a space
+  never matches. A pattern that is no valid regular expression is searched for as plain text.
+- `first_match(words: list[Word], pattern: str) -> Word | None` returns the first of them, or `None`.
 - `Word` has `text`, `left`, `top`, `width`, `height` and `conf`, and the position to click as `cx` and
   `cy`. `format_line() -> str` gives the line that the command `ocr` prints.
 

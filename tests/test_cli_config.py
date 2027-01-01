@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from importlib import resources
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -178,6 +179,22 @@ def test_when_config_shows_all_sections_with_complex_values(
     assert "smtp_hosts" in result.output
     assert "handlers" in result.output
     assert "tags" in result.output
+
+
+@pytest.mark.os_agnostic
+def test_config_deploy_help_names_every_file_it_writes(
+    cli_runner: CliRunner, strip_ansi: Callable[[str], str], production_factory: Callable[[], Any]
+) -> None:
+    """Each packaged ``defaultconfig.d`` file appears in the help as ``config.d/<name>``."""
+    packaged = resources.files("vnc_remote_control.adapters.config") / "defaultconfig.d"
+    names = sorted(entry.name for entry in packaged.iterdir() if entry.name.endswith(".toml"))
+    assert names
+
+    result = cli_runner.invoke(cli_mod.cli, ["config-deploy", "--help"], obj=production_factory)
+
+    assert result.exit_code == 0, result.output
+    shown = strip_ansi(result.output)
+    assert [name for name in names if f"config.d/{name}" not in shown] == []
 
 
 @pytest.mark.os_agnostic

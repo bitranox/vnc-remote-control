@@ -295,8 +295,8 @@ vnc-remote-control send-notification --to admin@example.com --subject "Setup" --
 | `--timeout FLOAT`                                                     | both                | Seconds to wait for the server                          |
 | `--raise-on-invalid-recipient`, `--no-raise-on-invalid-recipient`     | both                | Whether an invalid recipient is an error                |
 
-An option you leave out is taken from the configuration. The configuration must name an SMTP server
-(`email.smtp_hosts`) even when you pass `--smtp-host`; the option then replaces it for this one call.
+An option you leave out is taken from the configuration. `--smtp-host` replaces the servers in the
+configuration (`email.smtp_hosts`) for this one call; one of the two must name a server.
 Without `--to`, the recipients from the configuration are used.
 
 The keys of the `[email]` section, with the rules for attachments, are in the

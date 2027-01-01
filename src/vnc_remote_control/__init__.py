@@ -11,7 +11,14 @@ from __future__ import annotations
 from .__init__conf__ import print_info
 
 # VNC/RFB adapter (the tool's core)
-from .adapters.ocr import Word, first_match, parse_tsv
+from .adapters.ocr import (
+    Word,
+    filter_words,
+    first_match,
+    parse_tsv,
+    run_tesseract_tsv,
+    tesseract_available,
+)
 from .adapters.rfb import RfbClient, RfbError, draw_crosshair, draw_grid
 
 # Composition exports (wired adapters)
@@ -35,8 +42,11 @@ __all__ = [
     "char_keysym",
     "draw_crosshair",
     "draw_grid",
+    "filter_words",
     "first_match",
     "get_config",
     "parse_tsv",
     "print_info",
+    "run_tesseract_tsv",
+    "tesseract_available",
 ]

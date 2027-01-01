@@ -256,8 +256,8 @@ def cli_config_deploy(
     - user: User-specific config (~/.config on Linux)
 
     Every target gets config.toml plus config.d/40-layered-config.toml,
-    config.d/50-mail.toml and config.d/90-logging.toml (host: hosts/<hostname>.toml
-    plus hosts/<hostname>.d/).
+    config.d/50-mail.toml, config.d/60-vnc.toml and config.d/90-logging.toml
+    (host: hosts/<hostname>.toml plus hosts/<hostname>.d/).
 
     By default, existing files are not overwritten. With --force, a file whose
     content differs is replaced and the old one is kept as <name>.bak (numbered,
