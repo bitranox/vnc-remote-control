@@ -316,6 +316,38 @@ def test_capture_decodes_raw_rectangle_to_rgb(monkeypatch: pytest.MonkeyPatch) -
     assert bytes(img) == bytes([10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120])
 
 
+def _cut_text(size: int) -> bytes:
+    """Build a ServerCutText message carrying ``size`` bytes of clipboard text."""
+    return struct.pack(">B3xI", 3, size) + b"x" * size
+
+
+#: SetColourMapEntries for two colours: type 1, pad, first colour, count, 2 x RGB.
+_COLOUR_MAP = struct.pack(">BxHH", 1, 0, 2) + b"\x01" * 12
+_BELL = b"\x02"
+
+
+@pytest.mark.os_agnostic
+@pytest.mark.parametrize(
+    "interjection",
+    [_BELL, _cut_text(0), _cut_text(5), _cut_text(200_000), _COLOUR_MAP, _BELL + _cut_text(5) + _COLOUR_MAP + _BELL],
+    ids=["bell", "empty-clipboard", "clipboard", "long-clipboard", "colour-map", "several"],
+)
+def test_capture_skips_messages_before_the_update(monkeypatch: pytest.MonkeyPatch, interjection: bytes) -> None:
+    """The server may ring the bell or send its clipboard before the requested picture."""
+    script = _handshake(1, 1) + interjection + _framebuffer([(10, 20, 30)], 1, 1)
+    client, _sock = _connected(monkeypatch, script)
+
+    assert bytes(client.capture()) == bytes([10, 20, 30])
+
+
+@pytest.mark.os_agnostic
+def test_capture_refuses_an_unknown_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A message of unknown length cannot be skipped, so it ends the capture."""
+    client, _sock = _connected(monkeypatch, _handshake(1, 1) + b"\x63")
+    with pytest.raises(RfbError, match="unexpected server message 99"):
+        client.capture()
+
+
 @pytest.mark.os_agnostic
 def test_capture_rejects_non_raw_encoding(monkeypatch: pytest.MonkeyPatch) -> None:
     """A rectangle with a non-raw encoding is rejected."""

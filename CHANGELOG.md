@@ -14,6 +14,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 - `ocr` and `click-text` delete the screenshot they take. It stayed in the temporary folder, so every run
   left a picture of the screen there.
+- A screenshot no longer fails with "unexpected server message" when the server rings its bell or sends its
+  clipboard or colour map first.
 
 ### Documentation
 

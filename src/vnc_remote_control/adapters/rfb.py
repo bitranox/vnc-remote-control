@@ -33,6 +33,15 @@ from ..domain.timing import RfbTimings
 _SECURITY_NONE = 1
 #: RFB security type for VNC password authentication (DES challenge-response).
 _VNC_AUTH = 2
+#: Server message types (RFC 6143, section 7.6).
+_MSG_FRAMEBUFFER_UPDATE = 0
+_MSG_COLOUR_MAP = 1
+_MSG_BELL = 2
+_MSG_CUT_TEXT = 3
+#: Bytes per colour in a SetColourMapEntries message (red, green, blue as U16).
+_COLOUR_MAP_ENTRY_BYTES = 6
+#: Largest piece read at once while skipping data the server sent.
+_SKIP_CHUNK = 65536
 #: Mask for one byte, used when reversing the bit order of a DES key byte.
 _BYTE_BITS = 8
 
@@ -168,6 +177,32 @@ class RfbClient:
             buf += chunk
         return buf
 
+    def _skip(self, n: int) -> None:
+        """Read and drop ``n`` bytes in pieces: the server chooses ``n``, up to 4 GiB."""
+        while n > 0:
+            n -= len(self._read(min(n, _SKIP_CHUNK)))
+
+    def _await_framebuffer_update(self) -> None:
+        """Read up to the type byte of the next FramebufferUpdate.
+
+        The server may send its bell, its clipboard or colour map entries at any
+        time, so they can arrive between the request and the picture.
+
+        Raises:
+            RfbError: The server sent a message of unknown type. Its length is
+                unknown too, so the stream cannot be read past it.
+        """
+        while (msg_type := self._read(1)[0]) != _MSG_FRAMEBUFFER_UPDATE:
+            if msg_type == _MSG_BELL:
+                continue
+            if msg_type == _MSG_COLOUR_MAP:
+                _first, count = struct.unpack(">xHH", self._read(5))
+                self._skip(count * _COLOUR_MAP_ENTRY_BYTES)
+            elif msg_type == _MSG_CUT_TEXT:
+                self._skip(struct.unpack(">3xI", self._read(7))[0])
+            else:
+                raise RfbError(f"unexpected server message {msg_type}")
+
     # -- pointer / keyboard --------------------------------------------------
     def _pointer(self, mask: int, x: int, y: int) -> None:
         self._conn().sendall(struct.pack(">BBHH", 5, mask, x, y))
@@ -248,9 +283,7 @@ class RfbClient:
         # FramebufferUpdateRequest, full and non-incremental.
         sock.sendall(struct.pack(">BBHHHH", 3, 0, 0, 0, self.width, self.height))
 
-        msg_type = self._read(1)[0]
-        if msg_type != 0:
-            raise RfbError(f"unexpected server message {msg_type}")
+        self._await_framebuffer_update()
         self._read(1)  # padding
         n_rects = struct.unpack(">H", self._read(2))[0]
 
