@@ -40,6 +40,13 @@ classifiers = [
   "Typing :: Typed",
 ]
 
+[tool.pip-audit]
+# CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): Pillow's ImageMath integer division and modulo can crash the
+# process. This project never uses ImageMath. It affects every Pillow release up to 13.0.0. Pillow 13
+# needs Python 3.11, so Python 3.10 stays on an affected 12.x release. Remove the entry once Python 3.10
+# is no longer supported and uv.lock holds Pillow 13.1.0 or newer.
+ignore-vulns = ["CVE-2026-137940"]
+
 # System packages required for CI runners (read by GitHub Actions workflow template)
 # Format: "apt_package_name" for Ubuntu, future: {"apt": "...", "brew": "...", "choco": "..."}
 [tool.ci]
