@@ -6,6 +6,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ## [Unreleased]
 
+## [1.2.9] - 2027-01-02
+
 ### Changed
 
 - Runtime floors raised: `lib_cli_exit_tools>=2.5.1`, `lib_layered_config>=9.2.1`,
