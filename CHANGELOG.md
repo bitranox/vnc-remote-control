@@ -8,7 +8,8 @@ the [Keep a Changelog](https://keepachangelog.com/) format.
 
 ### Changed
 
-- Runtime floors raised: `lib_cli_exit_tools>=2.5.1`, `lib_layered_config>=9.2.1`.
+- Runtime floors raised: `lib_cli_exit_tools>=2.5.1`, `lib_layered_config>=9.2.1`,
+  `python-dotenv>=1.2.5`.
 
 ### Fixed
 
